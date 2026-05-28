@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>建名老師高中物理解題幫手</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: #121212;
+      color: #e0e0e0;
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 30px 20px 60px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #999;
+      font-size: 0.95rem;
+    }
+
+    .step {
+      background: #1e1e1e;
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+      border: 1px solid #2a2a2a;
+    }
+
+    .step-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: #e0e0e0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #64b5f6;
+      color: #121212;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Upload area */
+    .upload-area {
+      border: 2.5px dashed #3a4a5a;
+      border-radius: 10px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      background: #1a2230;
+      position: relative;
+    }
+
+    .upload-area:hover, .upload-area.dragover {
+      border-color: #64b5f6;
+      background: #1f2d3d;
+    }
+
+    .upload-area p {
+      color: #999;
+      margin-bottom: 4px;
+    }
+
+    .upload-area .hint {
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    input[type="file"] { display: none; }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #64b5f6;
+      color: #121212;
+    }
+
+    .btn-primary:hover { background: #7ec4ff; }
+
+    .btn-primary:disabled {
+      background: #2a3a4a;
+      color: #666;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #2a2a2a;
+      color: #bbb;
+      border: 1px solid #3a3a3a;
+    }
+
+    .btn-secondary:hover { background: #333; }
+
+    .btn-upload {
+      margin-bottom: 14px;
+    }
+
+    /* Cropper area */
+    .crop-container {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .crop-wrapper {
+      max-height: 450px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    .crop-wrapper img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .crop-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Preview of cropped image */
+    .preview-container {
+      display: none;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .preview-container img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 8px;
+      border: 1px solid #333;
+    }
+
+    .preview-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* OCR result */
+    .ocr-result {
+      display: none;
+    }
+
+    .ocr-textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 14px;
+      border: 2px solid #333;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      line-height: 1.7;
+      resize: vertical;
+      transition: border-color 0.2s;
+      background: #161616;
+      color: #e0e0e0;
+    }
+
+    .ocr-textarea:focus {
+      outline: none;
+      border-color: #64b5f6;
+    }
+
+    .ocr-textarea::placeholder {
+      color: #555;
+    }
+
+    .ocr-hint {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #777;
+    }
+
+    .solve-actions {
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .btn-solve {
+      padding: 12px 40px;
+      font-size: 1.05rem;
+    }
+
+    /* Loading states */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: #999;
+    }
+
+    .loading .spinner {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border: 3px solid #333;
+      border-top-color: #64b5f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Solution display */
+    .solution-container {
+      display: none;
+    }
+
+    .solution-content {
+      padding: 20px;
+      background: #161616;
+      border-radius: 8px;
+      border: 1px solid #2a2a2a;
+      line-height: 1.9;
+      font-size: 1rem;
+      color: #ddd;
+    }
+
+    .solution-content h1, .solution-content h2, .solution-content h3 {
+      margin: 20px 0 10px;
+      color: #fff;
+    }
+
+    .solution-content h1:first-child, .solution-content h2:first-child, .solution-content h3:first-child {
+      margin-top: 0;
+    }
+
+    .solution-content p { margin: 8px 0; }
+
+    .solution-content strong { color: #64b5f6; }
+
+    .solution-content ul, .solution-content ol {
+      margin: 8px 0;
+      padding-left: 24px;
+    }
+
+    .solution-content li { margin: 4px 0; }
+
+    .solution-content hr {
+      border: none;
+      border-top: 1px solid #333;
+      margin: 16px 0;
+    }
+
+    .solution-content .katex-display {
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+
+    .new-problem {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    /* Follow-up Q&A */
+    .followup-bubble {
+      margin: 16px 0;
+      padding: 14px 18px;
+      border-radius: 10px;
+      line-height: 1.8;
+    }
+
+    .followup-bubble.user {
+      background: #1e2d3d;
+      border: 1px solid #2a3a4a;
+      color: #ccc;
+    }
+
+    .followup-bubble.user::before {
+      content: '你的追問：';
+      display: block;
+      font-size: 0.8rem;
+      color: #777;
+      margin-bottom: 4px;
+    }
+
+    .followup-bubble.assistant {
+      background: #161616;
+      border: 1px solid #2a2a2a;
+      color: #ddd;
+    }
+
+    .followup-bubble.assistant strong { color: #64b5f6; }
+
+    .followup-bubble.assistant .katex-display {
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+
+    .followup-textarea {
+      min-height: 80px !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .container { padding: 16px 12px 40px; }
+      header h1 { font-size: 1.5rem; }
+      .step { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>建名老師高中物理解題幫手</h1>
+      <p>上傳題目圖片，AI 自動辨識並產生專業解題過程</p>
+    </header>
+
+    <!-- Step 1: Upload & Crop -->
+    <div class="step" id="step1">
+      <div class="step-title">
+        <span class="step-number">1</span>
+        上傳題目圖片
+      </div>
+
+      <button class="btn btn-primary btn-upload" onclick="fileInput.click()">選擇圖片</button>
+      <input type="file" id="fileInput" accept="image/*">
+
+      <div class="upload-area" id="uploadArea">
+        <p>將圖片拖曳至此</p>
+        <span class="hint">或直接貼上圖片 (Ctrl+V)</span>
+      </div>
+
+      <!-- Cropper -->
+      <div class="crop-container" id="cropContainer">
+        <div class="crop-wrapper">
+          <img id="cropImage" src="" alt="裁切圖片">
+        </div>
+        <div class="crop-actions">
+          <button class="btn btn-primary" onclick="confirmCrop()">確認裁切</button>
+          <button class="btn btn-secondary" onclick="skipCrop()">不裁切，直接使用</button>
+          <button class="btn btn-secondary" onclick="resetUpload()">重新選擇</button>
+        </div>
+      </div>
+
+      <!-- Cropped preview -->
+      <div class="preview-container" id="previewContainer">
+        <img id="previewImage" src="" alt="預覽圖片">
+        <div class="preview-actions">
+          <button class="btn btn-primary" onclick="startOCR()">開始辨識</button>
+          <button class="btn btn-secondary" onclick="resetUpload()">重新選擇</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: OCR Result & Correction -->
+    <div class="step ocr-result" id="step2">
+      <div class="step-title">
+        <span class="step-number">2</span>
+        辨識結果修正
+      </div>
+
+      <div class="loading" id="ocrLoading">
+        <span class="spinner"></span>AI 正在辨識圖片中...
+      </div>
+
+      <div id="ocrContent" style="display:none;">
+        <textarea class="ocr-textarea" id="ocrText"
+          placeholder="辨識結果將顯示在此..."></textarea>
+        <p class="ocr-hint">如果 AI 看錯圖片細節，請在此修正文字，確認無誤後按下「開始解題」</p>
+        <div class="solve-actions">
+          <button class="btn btn-primary btn-solve" onclick="startSolve()">開始解題</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Solution -->
+    <div class="step solution-container" id="step3">
+      <div class="step-title">
+        <span class="step-number">3</span>
+        解題過程
+      </div>
+
+      <div class="loading" id="solveLoading">
+        <span class="spinner"></span>AI 正在解題中...
+      </div>
+
+      <div class="solution-content" id="solutionContent"></div>
+
+      <div class="new-problem" id="afterSolveActions">
+        <button class="btn btn-primary" onclick="newProblem()">解下一題</button>
+        <button class="btn btn-secondary" onclick="showFollowUp()" style="margin-left:10px;">我還有問題</button>
+      </div>
+
+      <!-- Follow-up Q&A -->
+      <div id="followUpArea" style="display:none; margin-top:24px;">
+        <div id="followUpHistory"></div>
+        <div class="followup-input-row">
+          <textarea class="ocr-textarea followup-textarea" id="followUpText"
+            placeholder="請輸入你的追問，例如：為什麼這裡要用能量守恆而不是動量守恆？" rows="3"></textarea>
+          <div style="margin-top:12px; text-align:center;">
+            <button class="btn btn-primary" onclick="sendFollowUp()">送出追問</button>
+          </div>
+        </div>
+        <div class="loading" id="followUpLoading">
+          <span class="spinner"></span>老師正在回答中...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+  <script>
+    let cropper = null;
+    let croppedImageData = null;
+    let conversationHistory = [];
+
+    const fileInput = document.getElementById('fileInput');
+    const uploadArea = document.getElementById('uploadArea');
+    const cropContainer = document.getElementById('cropContainer');
+    const cropImage = document.getElementById('cropImage');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImage = document.getElementById('previewImage');
+
+    // --- File input ---
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) loadImage(e.target.files[0]);
+    });
+
+    // --- Drag & Drop ---
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) loadImage(e.dataTransfer.files[0]);
+    });
+
+    // --- Paste ---
+    document.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          loadImage(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    // --- Load image into cropper ---
+    function loadImage(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        cropImage.src = e.target.result;
+        uploadArea.style.display = 'none';
+        document.querySelector('.btn-upload').style.display = 'none';
+        previewContainer.style.display = 'none';
+        cropContainer.style.display = 'block';
+
+        if (cropper) cropper.destroy();
+        cropper = new Cropper(cropImage, {
+          viewMode: 1,
+          autoCropArea: 1,
+          responsive: true,
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // --- Crop actions ---
+    function confirmCrop() {
+      if (!cropper) return;
+      const canvas = cropper.getCroppedCanvas({ maxWidth: 2000, maxHeight: 2000 });
+      croppedImageData = canvas.toDataURL('image/png');
+      showPreview(croppedImageData);
+    }
+
+    function skipCrop() {
+      if (!cropper) return;
+      const canvas = cropper.getCroppedCanvas({
+        maxWidth: 2000,
+        maxHeight: 2000,
+        width: cropper.getImageData().naturalWidth,
+        height: cropper.getImageData().naturalHeight,
+      });
+      croppedImageData = canvas.toDataURL('image/png');
+      showPreview(croppedImageData);
+    }
+
+    function showPreview(dataUrl) {
+      cropContainer.style.display = 'none';
+      previewImage.src = dataUrl;
+      previewContainer.style.display = 'block';
+      if (cropper) { cropper.destroy(); cropper = null; }
+    }
+
+    function resetUpload() {
+      if (cropper) { cropper.destroy(); cropper = null; }
+      croppedImageData = null;
+      fileInput.value = '';
+      cropContainer.style.display = 'none';
+      previewContainer.style.display = 'none';
+      uploadArea.style.display = 'block';
+      document.querySelector('.btn-upload').style.display = 'inline-block';
+
+      // Hide later steps
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('step3').style.display = 'none';
+    }
+
+    // --- OCR ---
+    async function startOCR() {
+      if (!croppedImageData) return;
+
+      const step2 = document.getElementById('step2');
+      const ocrLoading = document.getElementById('ocrLoading');
+      const ocrContent = document.getElementById('ocrContent');
+
+      step2.style.display = 'block';
+      ocrLoading.style.display = 'block';
+      ocrContent.style.display = 'none';
+      step2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      try {
+        const res = await fetch('/api/ocr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageBase64: croppedImageData,
+            mediaType: 'image/png',
+          }),
+        });
+
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        document.getElementById('ocrText').value = data.recognized_text;
+        ocrLoading.style.display = 'none';
+        ocrContent.style.display = 'block';
+      } catch (err) {
+        ocrLoading.innerHTML = `<span style="color:#e74c3c;">辨識失敗：${err.message}</span>`;
+      }
+    }
+
+    // --- Solve ---
+    async function startSolve() {
+      const problem = document.getElementById('ocrText').value.trim();
+      if (!problem) return alert('請先輸入或確認題目內容');
+
+      const step3 = document.getElementById('step3');
+      const solveLoading = document.getElementById('solveLoading');
+      const solutionContent = document.getElementById('solutionContent');
+
+      step3.style.display = 'block';
+      solveLoading.style.display = 'block';
+      solutionContent.innerHTML = '';
+      solutionContent.style.display = 'none';
+      step3.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      try {
+        const res = await fetch('/api/solve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ problem }),
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let fullText = '';
+
+        solveLoading.style.display = 'none';
+        solutionContent.style.display = 'block';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            try {
+              const json = JSON.parse(line.slice(6));
+              if (json.type === 'text') {
+                fullText += json.content;
+                renderSolution(fullText);
+              }
+            } catch {}
+          }
+        }
+
+        // Final render
+        renderSolution(fullText);
+
+        // Save to conversation history
+        conversationHistory = [
+          { role: 'user', content: `請詳細解答以下高中物理題目：\n\n${problem}` },
+          { role: 'assistant', content: fullText },
+        ];
+      } catch (err) {
+        solveLoading.style.display = 'none';
+        solutionContent.style.display = 'block';
+        solutionContent.innerHTML = `<span style="color:#e74c3c;">解題失敗：${err.message}</span>`;
+      }
+    }
+
+    function renderSolution(text) {
+      const solutionContent = document.getElementById('solutionContent');
+      solutionContent.innerHTML = marked.parse(text);
+
+      // Render LaTeX
+      renderMathInElement(solutionContent, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '\\(', right: '\\)', display: false },
+        ],
+        throwOnError: false,
+      });
+    }
+
+    // --- Follow-up ---
+    function showFollowUp() {
+      document.getElementById('followUpArea').style.display = 'block';
+      document.getElementById('followUpText').focus();
+      document.getElementById('followUpArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function sendFollowUp() {
+      const input = document.getElementById('followUpText');
+      const question = input.value.trim();
+      if (!question) return;
+
+      const history = document.getElementById('followUpHistory');
+      const loading = document.getElementById('followUpLoading');
+
+      // Show user bubble
+      const userBubble = document.createElement('div');
+      userBubble.className = 'followup-bubble user';
+      userBubble.textContent = question;
+      history.appendChild(userBubble);
+
+      input.value = '';
+      loading.style.display = 'block';
+      loading.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Add to conversation
+      conversationHistory.push({ role: 'user', content: question });
+
+      try {
+        const res = await fetch('/api/followup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: conversationHistory }),
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let fullText = '';
+
+        // Create assistant bubble
+        const asstBubble = document.createElement('div');
+        asstBubble.className = 'followup-bubble assistant';
+        history.appendChild(asstBubble);
+        loading.style.display = 'none';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            try {
+              const json = JSON.parse(line.slice(6));
+              if (json.type === 'text') {
+                fullText += json.content;
+                asstBubble.innerHTML = marked.parse(fullText);
+                renderMathInElement(asstBubble, {
+                  delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false },
+                    { left: '\\[', right: '\\]', display: true },
+                    { left: '\\(', right: '\\)', display: false },
+                  ],
+                  throwOnError: false,
+                });
+              }
+            } catch {}
+          }
+        }
+
+        // Final render
+        asstBubble.innerHTML = marked.parse(fullText);
+        renderMathInElement(asstBubble, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false },
+          ],
+          throwOnError: false,
+        });
+
+        conversationHistory.push({ role: 'assistant', content: fullText });
+        input.focus();
+      } catch (err) {
+        loading.style.display = 'none';
+        const errBubble = document.createElement('div');
+        errBubble.className = 'followup-bubble assistant';
+        errBubble.innerHTML = `<span style="color:#e74c3c;">回答失敗：${err.message}</span>`;
+        history.appendChild(errBubble);
+      }
+    }
+
+    // Allow Enter to send follow-up (Shift+Enter for newline)
+    document.getElementById('followUpText').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendFollowUp();
+      }
+    });
+
+    // --- New problem ---
+    function newProblem() {
+      resetUpload();
+      conversationHistory = [];
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('ocrContent').style.display = 'none';
+      document.getElementById('ocrText').value = '';
+      document.getElementById('step3').style.display = 'none';
+      document.getElementById('solutionContent').innerHTML = '';
+      document.getElementById('followUpArea').style.display = 'none';
+      document.getElementById('followUpHistory').innerHTML = '';
+      document.getElementById('followUpText').value = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
