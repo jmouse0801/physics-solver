@@ -13,7 +13,11 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Initialize Gemini client
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || 'AIzaSyA9vd3y-XQBCosAcGloT5_1EdiX6QoWZqc';
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+if (!GEMINI_API_KEY) {
+  console.error('請設定環境變數 GEMINI_API_KEY');
+  process.exit(1);
+}
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 // OCR endpoint - recognize physics problem from image
